@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+
+{% block content %}
+<header class="page-head container">
+  <div class="fade-up">
+    <span class="eyebrow">Admin · tamper-evident trail</span>
+    <h1>Audit log</h1>
+    <p class="page-sub">Written automatically by <span class="mono">trg_after_booking_insert</span>
+      and <span class="mono">trg_after_booking_update</span> — 200 most recent events.</p>
+  </div>
+</header>
+
+<div class="container">
+  <nav class="filter-tabs fade-up" aria-label="Filter audit log">
+    <a class="filter-tab {{ 'is-active' if table == '' }}" href="{{ url_for('admin.audit') }}">All tables</a>
+    {% for t in ['bookings', 'stations', 'chargers'] %}
+    <a class="filter-tab {{ 'is-active' if table == t }}" href="{{ url_for('admin.audit', table=t) }}">{{ t }}</a>
+    {% endfor %}
+  </nav>
+
+  <div class="table-wrap fade-up" style="animation-delay:.08s">
+    <table class="table app-table">
+      <thead>
+        <tr><th>Log #</th><th>Table</th><th>Action</th><th>Record</th><th>Description</th><th>Timestamp</th></tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td class="mono">{{ log.log_id }}</td>
+          <td><span class="chip chip--ghost chip--sm mono">{{ log.table_name }}</span></td>
+          <td>
+            <span class="chip chip--sm {{ 'chip--ok' if log.action_type == 'INSERT' else ('chip--danger' if log.action_type == 'DELETE' else 'chip--info') }}">
+              {{ log.action_type }}
+            </span>
+          </td>
+          <td class="mono">#{{ log.record_id }}</td>
+          <td>{{ log.description }}</td>
+          <td class="mono small nowrap">{{ log.action_time | dt }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center muted py-5">No audit entries for this table yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

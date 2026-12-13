@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block title %}Station search & booking{% endblock %}
+
+{% block content %}
+<header class="page-head container">
+  <div class="fade-up">
+    <span class="eyebrow">Station search &amp; slot booking</span>
+    <h1>Find a charger near you</h1>
+    <p class="page-sub">
+      <b>{{ stations | length }}</b> station{{ '' if stations | length == 1 else 's' }} matched ·
+      <b>{{ total_chargers }}</b> charger units · tariffs shown per kWh
+    </p>
+  </div>
+</header>
+
+<form class="search-bar container fade-up" style="animation-delay:.1s" method="get" action="{{ url_for('main.stations') }}" id="search">
+  <div class="search-bar__main">
+    <div class="input-shell input-shell--lg">
+      <i class="bi bi-search"></i>
+      <input class="form-control" type="search" name="q" value="{{ filters.q }}"
+             placeholder="Search station name, area or city…" aria-label="Search">
+    </div>
+    <div class="search-bar__filters">
+      <label class="select-shell">
+        <span class="select-shell__label">City</span>
+        <select class="form-select" name="city" aria-label="City">
+          <option value="">Any city</option>
+          {% for c in cities %}
+          <option value="{{ c }}" {{ 'selected' if filters.city == c }}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="select-shell">
+        <span class="select-shell__label">Plug</span>
+        <select class="form-select" name="connector" aria-label="Connector type">
+          <option value="">Any plug</option>
+          {% for c in connectors %}
+          <option value="{{ c }}" {{ 'selected' if filters.connector == c }}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="check-pill">
+        <input type="checkbox" name="free" value="1" {{ 'checked' if filters.free }}>
+        <span><i class="bi bi-bolt-charge-fill me-1"></i>Available only</span>
+      </label>
+      <button class="btn btn-primary" type="submit">Search</button>
+      <a class="btn btn-ghost" href="{{ url_for('main.stations') }}">Reset</a>
+    </div>
+  </div>
+</form>
+
+{% if not stations %}
+<div class="container">
+  <div class="empty-state fade-up">
+    <span class="empty-state__icon"><i class="bi bi-geo-alt"></i></span>
+    <h3>No stations found</h3>
+    <p class="muted">Nothing matches <b>{{ filters.q or filters.city or filters.connector }}</b>.
+       Try a wider search — we stock Bengaluru, Mysuru, Mangaluru and Hubballi.</p>
+    <a class="btn btn-primary" href="{{ url_for('main.stations') }}">Clear all filters</a>
+  </div>
+</div>
+{% endif %}
+
+<div class="container station-list">
+  {% for st in stations %}
+  <article class="station-card fade-up" style="animation-delay: {{ [loop.index0 * 0.06, 0.3] | min }}s">
+    <header class="station-card__head">
+      <span class="station-card__icon"><i class="bi bi-ev-station-fill"></i></span>
+      <div class="station-card__title">
+        <h2>{{ st.station_name }}</h2>
+        <p class="muted"><i class="bi bi-geo-alt me-1"></i>{{ st.address }} · <b>{{ st.city }}</b></p>
+      </div>
+      {% if st.status == 'ACTIVE' %}
+      <span class="chip chip--ok">Active</span>
+      {% else %}
+      <span class="chip chip--warn">Maintenance</span>
+      {% endif %}
+    </header>
+
+    <div class="charger-grid">
+      {% for c in st.chargers %}
+      {% set plug = c.connector_type | lower | replace('-', '') %}
+      <div class="charger-tile {{ 'charger-tile--down' if c.charger_status == 'FAULTY' or st.status != 'ACTIVE' }}">
+        <div class="charger-tile__top">
+          <span class="plug-chip plug-chip--{{ plug }}">{{ c.connector_type }}</span>
+          {% if c.charger_status == 'AVAILABLE' %}
+            <span class="chip chip--ok chip--sm">Available</span>
+          {% elif c.charger_status == 'OCCUPIED' %}
+            <span class="chip chip--warn chip--sm">Occupied</span>
+          {% else %}
+            <span class="chip chip--danger chip--sm">Faulty</span>
+          {% endif %}
+        </div>
+        <div class="charger-tile__power"><b>{{ '%g' % (c.power_kw | float) }}</b><span>kW</span></div>
+        <div class="charger-tile__rate">
+          <span class="rate">₹{{ '%g' % (c.rate_per_kwh | float) }}</span><span class="muted">/kWh</span>
+        </div>
+        <div class="charger-tile__id mono">CHARGER&nbsp;#{{ c.charger_id }}</div>
+
+        {% if not g.user_id %}
+          <a class="btn btn-outline-light btn-sm w-100 charger-tile__cta" href="{{ url_for('auth.login') }}">Log in to book</a>
+        {% elif st.status != 'ACTIVE' %}
+          <button class="btn btn-light btn-sm w-100 charger-tile__cta" disabled>Station maintenance</button>
+        {% elif c.charger_status == 'FAULTY' %}
+          <button class="btn btn-light btn-sm w-100 charger-tile__cta" disabled>Out of service</button>
+        {% else %}
+          <button class="btn btn-primary btn-sm w-100 charger-tile__cta"
+                  data-book
+                  data-charger="{{ c.charger_id }}"
+                  data-station="{{ st.station_name }}"
+                  data-power="{{ '%g' % (c.power_kw | float) }}"
+                  data-rate="{{ '%g' % (c.rate_per_kwh | float) }}"
+                  data-plug="{{ c.connector_type }}">
+            <i class="bi bi-calendar2-check me-1"></i>Book slot
+          </button>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </article>
+  {% endfor %}
+</div>
+
+{% if g.user_id %}
+{# ---------------- Booking modal ---------------- #}
+<div class="modal fade" id="bookModal" tabindex="-1" aria-labelledby="bookModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content book-modal" method="post" action="{{ url_for('booking.create_booking') }}" id="bookForm">
+      <header class="modal-header book-modal__head">
+        <div>
+          <span class="eyebrow">Reserve a charging slot</span>
+          <h5 class="modal-title" id="bookModalLabel">Book charger <span class="mono" id="bm-charger">#—</span></h5>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </header>
+
+      <div class="modal-body book-modal__body">
+        <div class="book-summary">
+          <div class="book-summary__row">
+            <span><i class="bi bi-ev-station me-1"></i><b id="bm-station">—</b></span>
+            <span class="plug-chip" id="bm-plug">—</span>
+          </div>
+          <div class="book-summary__row muted">
+            <span><b id="bm-power">—</b> kW · ₹<b id="bm-rate">—</b>/kWh</span>
+            <span class="mono" id="bm-id">CHARGER #—</span>
+          </div>
+        </div>
+
+        <input type="hidden" name="charger_id" id="bm-charger-input" required>
+
+        <div class="field">
+          <label class="field__label" for="vehicle_id">Your vehicle</label>
+          <select class="form-select" name="vehicle_id" id="vehicle_id" required>
+            <option value="">Select a vehicle…</option>
+            {% for v in vehicles %}
+            <option value="{{ v.vehicle_id }}"
+                    data-plug="{{ v.connector_type }}">
+              {{ v.registration_no }} · {{ v.make_model }} · {{ v.connector_type }}
+            </option>
+            {% endfor %}
+          </select>
+          <div class="field__hint" id="plugHint"></div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-12 field">
+            <label class="field__label" for="date">Date</label>
+            <input class="form-control" type="date" name="date" id="date" required>
+          </div>
+          <div class="col-6 field">
+            <label class="field__label" for="start_time">Start</label>
+            <input class="form-control" type="time" name="start_time" id="start_time" value="10:00" required>
+          </div>
+          <div class="col-6 field">
+            <label class="field__label" for="end_time">End</label>
+            <input class="form-control" type="time" name="end_time" id="end_time" value="11:00" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field__label">Payment method</span>
+          <div class="pay-pills" role="radiogroup" aria-label="Payment method">
+            <label class="pay-pill"><input type="radio" name="payment_method" value="UPI" checked>
+              <i class="bi bi-phone"></i>UPI</label>
+            <label class="pay-pill"><input type="radio" name="payment_method" value="CARD">
+              <i class="bi bi-credit-card"></i>Card</label>
+            <label class="pay-pill"><input type="radio" name="payment_method" value="WALLET">
+              <i class="bi bi-wallet2"></i>Wallet</label>
+          </div>
+        </div>
+
+        <div class="estimate" id="estimate">
+          <div class="estimate__row">
+            <span>Estimated energy</span><b id="est-energy">— kWh</b>
+          </div>
+          <div class="estimate__row estimate__row--total">
+            <span>Estimated total</span><b id="est-total">₹—</b>
+          </div>
+          <p class="estimate__note muted">
+            <i class="bi bi-info-circle me-1"></i>Charged on completion · 90% load factor ·
+            booking + payment commit in one transaction.
+          </p>
+        </div>
+
+        {% if not vehicles %}
+        <div class="alert-app alert-app--info mb-0">
+          <i class="bi bi-info-circle-fill"></i>
+          <span>Add a vehicle first so we can match the right plug.
+            <a href="{{ url_for('vehicles.list_vehicles') }}">My vehicles →</a></span>
+        </div>
+        {% endif %}
+      </div>
+
+      <footer class="modal-footer book-modal__foot">
+        <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="bookSubmit">
+          <i class="bi bi-lock me-1"></i>Confirm &amp; pay
+        </button>
+      </footer>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

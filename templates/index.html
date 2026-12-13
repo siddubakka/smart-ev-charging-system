@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero__grid" aria-hidden="true"></div>
+  <div class="container hero__inner">
+    <div class="hero__copy fade-up">
+      <span class="eyebrow"><i class="bi bi-database-check me-1"></i>3NF schema · MySQL 8.0 · Flask</span>
+      <h1 class="hero__title">Skip the queue.<br>Book your charge <span class="grad-text">before you arrive</span>.</h1>
+      <p class="hero__lede">VoltSlot shows live charger availability, locked-in time slots and
+        transparent per-kWh tariffs across four cities — with the booking, payment and
+        audit trail committed as one atomic database transaction.</p>
+      <div class="hero__cta">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('main.stations') }}">
+          Find charging stations <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+        <a class="btn btn-ghost btn-lg" href="{{ url_for('auth.register') }}">Create free account</a>
+      </div>
+      <ul class="hero__proof">
+        <li><i class="bi bi-shield-check"></i>Double-booking impossible</li>
+        <li><i class="bi bi-lightning-charge"></i>Trigger-driven live status</li>
+        <li><i class="bi bi-receipt"></i>Receipts that always add up</li>
+      </ul>
+    </div>
+
+    <div class="hero__visual fade-up" style="animation-delay:.15s">
+      <div class="status-card">
+        <div class="status-card__head">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>Live availability</span>
+          <span class="status-card__time mono">ev_charging_db</span>
+        </div>
+        {% for st in featured %}
+        <div class="status-row">
+          <div class="status-row__icon"><i class="bi bi-ev-station"></i></div>
+          <div class="status-row__body">
+            <strong>{{ st.station_name }}</strong>
+            <span class="muted">{{ st.city }} · ₹{{ '%g' % (st.from_rate | float) }}/kWh</span>
+          </div>
+          <div class="status-row__free">
+            <b>{{ st.free | int }}</b><span>/{{ st.chargers | int }} free</span>
+          </div>
+        </div>
+        {% endfor %}
+        <div class="status-card__foot">
+          <span class="chip chip--ok"><i class="bi bi-bolt-charge-fill me-1"></i>{{ stats.chargers | int }} chargers online</span>
+          <span class="chip chip--ghost">{{ stats.cities | int }} cities</span>
+        </div>
+      </div>
+      <div class="bolt-badge" aria-hidden="true">
+        <i class="bi bi-lightning-charge-fill"></i>
+        <div><b data-count="{{ '%g' % (stats.energy | float) }}">0</b><span>kWh delivered</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <dl class="hero-stats fade-up" style="animation-delay:.28s">
+      <div class="hero-stat">
+        <dt>{{ stats.stations | int }}</dt>
+        <dd>Active stations</dd>
+      </div>
+      <div class="hero-stat">
+        <dt>{{ stats.chargers | int }}</dt>
+        <dd>Chargers free now</dd>
+      </div>
+      <div class="hero-stat">
+        <dt>{{ stats.drivers | int }}</dt>
+        <dd>Registered drivers</dd>
+      </div>
+      <div class="hero-stat">
+        <dt>{{ '%g' % (stats.energy | float) }}</dt>
+        <dd>kWh delivered</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<section class="section" id="how">
+  <div class="container">
+    <header class="section-head">
+      <span class="eyebrow">How it works</span>
+      <h2>Three taps to a full battery</h2>
+      <p class="section-sub">No paper registers, no phone calls, no waiting in line at the meter.</p>
+    </header>
+    <ol class="steps">
+      <li class="step">
+        <span class="step__num">01</span>
+        <i class="bi bi-search step__icon"></i>
+        <h3>Search &amp; filter</h3>
+        <p>Filter live stations by city, plug type (CCS2, Type-2, CHAdeMO) and
+           charger availability — indexed for answers in milliseconds.</p>
+      </li>
+      <li class="step">
+        <span class="step__num">02</span>
+        <i class="bi bi-calendar2-check step__icon"></i>
+        <h3>Reserve your slot</h3>
+        <p>Pick a window, confirm the tariff and pay. Booking + payment commit
+           together or not at all — overlaps are locked out at the database.</p>
+      </li>
+      <li class="step">
+        <span class="step__num">03</span>
+        <i class="bi bi-plug-fill step__icon"></i>
+        <h3>Plug in &amp; go</h3>
+        <p>The charger flips to OCCUPIED automatically, the audit log records the
+           event, and your receipt lands in My Bookings.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section--tint">
+  <div class="container">
+    <header class="section-head">
+      <span class="eyebrow">Under the hood</span>
+      <h2>Built like a real database project</h2>
+      <p class="section-sub">Every guarantee below is enforced by MySQL itself — not just the UI.</p>
+    </header>
+    <div class="feature-grid">
+      <article class="feature">
+        <i class="bi bi-bounding-box-circles feature__icon"></i>
+        <h3>Atomic bookings</h3>
+        <p><code>START TRANSACTION</code> wraps the reservation and its payment.
+           A failed payment rolls the booking back — no orphans, ever.</p>
+      </article>
+      <article class="feature">
+        <i class="bi bi-arrow-repeat feature__icon"></i>
+        <h3>Trigger-driven status</h3>
+        <p><code>trg_after_booking_insert/update</code> flips chargers between
+           OCCUPIED and AVAILABLE and writes every change to <code>audit_logs</code>.</p>
+      </article>
+      <article class="feature">
+        <i class="bi bi-funnel-fill feature__icon"></i>
+        <h3>Constraints, not hopes</h3>
+        <p>CHECK, UNIQUE and ON DELETE RESTRICT rules reject duplicate plates,
+           negative tariffs and invalid time windows at the storage layer.</p>
+      </article>
+      <article class="feature">
+        <i class="bi bi-graph-up-arrow feature__icon"></i>
+        <h3>Reporting built in</h3>
+        <p>City-wise revenue, energy totals and stored-procedure summaries power
+           the admin console — the same queries documented in the report.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <header class="section-head section-head--row">
+      <div>
+        <span class="eyebrow">Network snapshot</span>
+        <h2>Busiest hubs right now</h2>
+      </div>
+      <a class="btn btn-ghost" href="{{ url_for('main.stations') }}">View all stations <i class="bi bi-arrow-right ms-1"></i></a>
+    </header>
+    <div class="hub-grid">
+      {% for st in featured %}
+      <article class="hub-card">
+        <div class="hub-card__top">
+          <span class="hub-card__icon"><i class="bi bi-ev-station-fill"></i></span>
+          <span class="chip chip--ok">{{ st.free | int }} free</span>
+        </div>
+        <h3>{{ st.station_name }}</h3>
+        <p class="muted"><i class="bi bi-geo-alt me-1"></i>{{ st.city }}</p>
+        <div class="hub-card__meta">
+          <span><b>{{ st.chargers | int }}</b> chargers</span>
+          <span><b>₹{{ '%g' % (st.from_rate | float) }}</b>/kWh</span>
+          <span><b>₹{{ '%.0f' % (st.revenue | float) }}</b> earned</span>
+        </div>
+        <a class="hub-card__link" href="{{ url_for('main.stations', city=st.city) }}">See slots <i class="bi bi-arrow-right"></i></a>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="container cta-band__inner">
+    <div>
+      <h2>Ready when your battery is.</h2>
+      <p>Create an account, register your EV and lock in your first slot — it takes under a minute.</p>
+    </div>
+    <div class="cta-band__actions">
+      <a class="btn btn-light btn-lg" href="{{ url_for('auth.register') }}">Get started free</a>
+      <a class="btn btn-outline-light btn-lg" href="{{ url_for('auth.login') }}">I have an account</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

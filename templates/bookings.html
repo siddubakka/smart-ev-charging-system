@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}My bookings{% endblock %}
+
+{% block content %}
+<header class="page-head container">
+  <div class="fade-up">
+    <span class="eyebrow">Reservations</span>
+    <h1>My bookings</h1>
+    <p class="page-sub">Every row is backed by a committed booking + payment pair.</p>
+  </div>
+  <a class="btn btn-primary fade-up" href="{{ url_for('main.stations') }}" style="animation-delay:.1s">
+    <i class="bi bi-plus-lg me-1"></i>New booking
+  </a>
+</header>
+
+<div class="container">
+  {% if not bookings %}
+  <div class="empty-state fade-up">
+    <span class="empty-state__icon"><i class="bi bi-calendar2"></i></span>
+    <h3>No bookings yet</h3>
+    <p class="muted">Your reserved charging slots will appear here with receipts and status.</p>
+    <a class="btn btn-primary" href="{{ url_for('main.stations') }}">Find a charger</a>
+  </div>
+  {% else %}
+  <div class="table-wrap fade-up">
+    <table class="table app-table">
+      <thead>
+        <tr>
+          <th>#</th><th>Station</th><th>Vehicle</th><th>Slot window</th>
+          <th class="text-end">Energy</th><th class="text-end">Amount</th>
+          <th>Payment</th><th>Status</th><th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td class="mono">{{ b.booking_id }}</td>
+          <td>
+            <b>{{ b.station_name }}</b>
+            <div class="muted small">{{ b.city }} · charger #{{ b.charger_id }} · {{ b.connector_type }} {{ '%g' % (b.power_kw | float) }}kW</div>
+          </td>
+          <td>
+            <span class="mono">{{ b.registration_no }}</span>
+            <div class="muted small">{{ b.make_model }}</div>
+          </td>
+          <td class="nowrap">{{ b.start_time | dt }}<div class="muted small">→ {{ b.end_time | dt }}</div></td>
+          <td class="text-end mono">{{ '%g' % (b.energy_kwh | float) }}</td>
+          <td class="text-end mono"><b>₹{{ b.total_amount | inr }}</b></td>
+          <td>
+            <span class="chip chip--sm {{ 'chip--ok' if b.payment_status == 'PAID' else ('chip--warn' if b.payment_status == 'PENDING' else 'chip--ghost') }}">
+              {{ b.payment_status }}
+            </span>
+            <div class="muted small">{{ b.payment_method }}</div>
+          </td>
+          <td>
+            <span class="chip chip--sm {{ 'chip--ok' if b.booking_status == 'COMPLETED' else ('chip--danger' if b.booking_status == 'CANCELLED' else 'chip--info') }}">
+              {{ b.booking_status }}
+            </span>
+          </td>
+          <td class="text-end">
+            {% if b.booking_status == 'CONFIRMED' %}
+            <form method="post" action="{{ url_for('booking.cancel_booking', booking_id=b.booking_id) }}"
+                  class="d-inline" data-confirm="Cancel booking #{{ b.booking_id }}? Your payment will be refunded.">
+              <button class="btn btn-outline-danger btn-sm" type="submit">Cancel</button>
+            </form>
+            {% else %}
+            <span class="muted small">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

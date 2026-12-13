@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Query Lab{% endblock %}
+
+{% block content %}
+<header class="page-head container">
+  <div class="fade-up">
+    <span class="eyebrow">Admin · Chapter 5.4 SQL development</span>
+    <h1>Query Lab</h1>
+    <p class="page-sub">Run the report's optimised queries live — joins, nested subqueries,
+      aggregates and <span class="mono">EXPLAIN</span> index verification.</p>
+  </div>
+</header>
+
+<div class="container query-layout">
+  <aside class="query-list fade-up">
+    {% for key, q in queries.items() %}
+    <form method="post" class="query-card {{ 'is-active' if active and active.title == q.title }}">
+      <input type="hidden" name="q" value="{{ key }}">
+      <div class="query-card__head">
+        <span class="code-pill">{{ q.chapter }}</span>
+        {% if active and active.title == q.title %}
+        <span class="chip chip--ok chip--sm"><i class="bi bi-play-fill me-1"></i>executed</span>
+        {% endif %}
+      </div>
+      <h3>{{ q.title }}</h3>
+      <pre class="code-preview"><code>{{ q.sql }}</code></pre>
+      <button class="btn btn-primary btn-sm w-100" type="submit">
+        <i class="bi bi-play-circle me-1"></i>Run query
+      </button>
+    </form>
+    {% endfor %}
+  </aside>
+
+  <section class="query-result fade-up" style="animation-delay:.1s">
+    {% if result %}
+    <header class="panel__head">
+      <div>
+        <span class="eyebrow">Result</span>
+        <h2>{{ active.title }}</h2>
+      </div>
+      <div class="result-meta">
+        <span class="chip chip--ok"><i class="bi bi-check2-circle me-1"></i>{{ result.count }} row{{ '' if result.count == 1 else 's' }}</span>
+        <span class="chip chip--ghost mono">{{ result.ms }} ms</span>
+      </div>
+    </header>
+
+    <pre class="code-block"><code>{{ active.sql }}</code></pre>
+
+    {% if result.rows %}
+    <div class="table-wrap">
+      <table class="table app-table">
+        <thead>
+          <tr>{% for col in result.columns %}<th>{{ col }}</th>{% endfor %}</tr>
+        </thead>
+        <tbody>
+          {% for row in result.rows %}
+          <tr>
+            {% for col in result.columns %}
+            <td class="{{ 'mono' if row[col] is number or 'id' in col or 'time' in col else '' }}">
+              {%- if row[col] is number and 'amount' in col or 'revenue' in col or 'rate' in col -%}
+                ₹{{ row[col] | inr }}
+              {%- else -%}
+                {{ row[col] if row[col] is not none else 'NULL' }}
+              {%- endif -%}
+            </td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state empty-state--sm">
+      <span class="empty-state__icon"><i class="bi bi-table"></i></span>
+      <p class="muted mb-0">The query executed successfully and returned an empty set.</p>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+      <span class="empty-state__icon"><i class="bi bi-terminal"></i></span>
+      <h3>Pick a query to run</h3>
+      <p class="muted">Each card on the left is a documented query from Chapter 5.4 of the
+         report, executed against the live <span class="mono">ev_charging_db</span> schema.</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="error-page fade-up">
+    <span class="error-page__code">404</span>
+    <h1>This route went off-grid</h1>
+    <p class="muted">{{ reason or "The page you requested does not exist — maybe it was moved or the link is stale." }}</p>
+    <div class="error-page__actions">
+      <a class="btn btn-primary" href="{{ url_for('main.home') }}"><i class="bi bi-house me-1"></i>Back home</a>
+      <a class="btn btn-ghost" href="{{ url_for('main.stations') }}">Find stations</a>
+    </div>
+    <div class="error-page__sql mono">SELECT * FROM pages WHERE url = request.path; -- 0 rows</div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-form-col">
+    <div class="auth-card fade-up">
+      <header class="auth-card__head">
+        <span class="eyebrow">Welcome back</span>
+        <h1>Log in to VoltSlot</h1>
+        <p class="muted">Sign in to search stations, reserve slots and track receipts.</p>
+      </header>
+
+      <form method="post" novalidate class="auth-form" data-demo-form>
+        <div class="field">
+          <label class="field__label" for="email">Email address</label>
+          <div class="input-shell">
+            <i class="bi bi-envelope"></i>
+            <input class="form-control" type="email" id="email" name="email"
+                   value="{{ form.get('email', '') }}" placeholder="you@example.com"
+                   autocomplete="email" required autofocus>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="password">Password</label>
+          <div class="input-shell">
+            <i class="bi bi-lock"></i>
+            <input class="form-control" type="password" id="password" name="password"
+                   placeholder="••••••••" autocomplete="current-password" required>
+            <button type="button" class="input-shell__eye" data-toggle-password
+                    aria-label="Show password"><i class="bi bi-eye"></i></button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-lg w-100" type="submit">
+          Log in <i class="bi bi-arrow-right ms-1"></i>
+        </button>
+      </form>
+
+      <div class="demo-box">
+        <div class="demo-box__title"><i class="bi bi-key me-1"></i>Demo credentials — tap to fill</div>
+        <button type="button" class="demo-chip"
+                data-fill-email="admin@evcharge.in" data-fill-password="admin@123">
+          <b>Administrator</b><span class="mono">admin@evcharge.in · admin@123</span>
+        </button>
+        <button type="button" class="demo-chip"
+                data-fill-email="aarav@example.com" data-fill-password="user@123">
+          <b>EV driver</b><span class="mono">aarav@example.com · user@123</span>
+        </button>
+      </div>
+
+      <p class="auth-card__foot muted">New here?
+        <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+    </div>
+  </div>
+
+  <aside class="auth-aside" aria-hidden="true">
+    <div class="auth-aside__inner">
+      <span class="auth-aside__bolt"><i class="bi bi-lightning-charge-fill"></i></span>
+      <h2>One account.<br>Every charger.</h2>
+      <ul class="auth-aside__list">
+        <li><i class="bi bi-check2-circle"></i>Live availability across 4 cities</li>
+        <li><i class="bi bi-check2-circle"></i>Conflict-free slot reservations</li>
+        <li><i class="bi bi-check2-circle"></i>Automatic receipts &amp; refunds</li>
+        <li><i class="bi bi-check2-circle"></i>Plug-matching for CCS2, Type-2 &amp; CHAdeMO</li>
+      </ul>
+      <div class="auth-aside__stat">
+        <b>22</b><span>chargers online today</span>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

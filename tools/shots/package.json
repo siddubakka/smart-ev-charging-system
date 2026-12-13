@@ -1,0 +1,8 @@
+{
+  "name": "voltslot-screenshot-capture",
+  "private": true,
+  "description": "Headless Chrome capture pipeline for project screenshots",
+  "dependencies": {
+    "playwright-core": "^1.49.0"
+  }
+}

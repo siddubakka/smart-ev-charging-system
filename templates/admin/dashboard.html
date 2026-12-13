@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<header class="page-head container">
+  <div class="fade-up">
+    <span class="eyebrow">Administrator console</span>
+    <h1>Dashboard &amp; revenue report</h1>
+    <p class="page-sub">Live aggregates straight from <span class="mono">ev_charging_db</span> — no cached numbers.</p>
+  </div>
+  <div class="page-head__actions fade-up" style="animation-delay:.1s">
+    <a class="btn btn-ghost" href="{{ url_for('admin.queries') }}"><i class="bi bi-terminal me-1"></i>Query Lab</a>
+    <a class="btn btn-ghost" href="{{ url_for('admin.audit') }}"><i class="bi bi-clock-history me-1"></i>Audit log</a>
+  </div>
+</header>
+
+<div class="container kpi-grid">
+  <article class="kpi fade-up">
+    <span class="kpi__icon kpi__icon--green"><i class="bi bi-currency-rupee"></i></span>
+    <div><b>₹{{ kpi.revenue | inr }}</b><span>Completed revenue</span></div>
+  </article>
+  <article class="kpi fade-up" style="animation-delay:.05s">
+    <span class="kpi__icon"><i class="bi bi-bolt-charge"></i></span>
+    <div><b>{{ '%g' % (kpi.energy | float) }} <small>kWh</small></b><span>Energy delivered</span></div>
+  </article>
+  <article class="kpi fade-up" style="animation-delay:.1s">
+    <span class="kpi__icon"><i class="bi bi-calendar2-check"></i></span>
+    <div><b>{{ kpi.bookings }}</b><span>Bookings on record</span></div>
+  </article>
+  <article class="kpi fade-up" style="animation-delay:.15s">
+    <span class="kpi__icon"><i class="bi bi-people"></i></span>
+    <div><b>{{ kpi.drivers }}</b><span>Registered drivers</span></div>
+  </article>
+  <article class="kpi fade-up" style="animation-delay:.2s">
+    <span class="kpi__icon"><i class="bi bi-ev-station"></i></span>
+    <div><b>{{ kpi.stations }} <small>/ {{ kpi.chargers }}</small></b><span>Active stations / chargers</span></div>
+  </article>
+  <article class="kpi fade-up" style="animation-delay:.25s">
+    <span class="kpi__icon kpi__icon--amber"><i class="bi bi-activity"></i></span>
+    <div><b>{{ kpi.audit_rows }}</b><span>Audit rows (triggers)</span></div>
+  </article>
+</div>
+
+<div class="container dash-grid">
+  <section class="panel fade-up">
+    <header class="panel__head">
+      <div>
+        <span class="eyebrow">Query 8 · aggregate + GROUP BY + HAVING</span>
+        <h2>City-wise revenue</h2>
+      </div>
+      <span class="chip chip--ghost mono">total_revenue_inr</span>
+    </header>
+    <div class="chart-box"><canvas id="cityChart" aria-label="City-wise revenue bar chart" role="img"></canvas></div>
+    <div class="table-wrap">
+      <table class="table app-table">
+        <thead>
+          <tr><th>City</th><th class="text-end">Bookings</th>
+              <th class="text-end">Energy (kWh)</th><th class="text-end">Revenue (₹)</th></tr>
+        </thead>
+        <tbody>
+          {% for r in city_rows %}
+          <tr>
+            <td><b>{{ r.city }}</b></td>
+            <td class="text-end mono">{{ r.total_bookings }}</td>
+            <td class="text-end mono">{{ '%g' % (r.total_energy_kwh | float) }}</td>
+            <td class="text-end mono"><b>{{ r.total_revenue_inr | inr }}</b></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel fade-up" style="animation-delay:.1s">
+    <header class="panel__head">
+      <div>
+        <span class="eyebrow">Stored procedure</span>
+        <h2>Station summary</h2>
+      </div>
+      <code class="code-pill">CALL sp_get_station_summary(?)</code>
+    </header>
+    <form class="sp-form" method="get" action="{{ url_for('admin.dashboard') }}">
+      <label class="select-shell">
+        <span class="select-shell__label">City</span>
+        <select class="form-select" name="city" data-sp-form>
+          {% for r in city_rows %}
+          <option value="{{ r.city }}" {{ 'selected' if default_city == r.city }}>{{ r.city }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button class="btn btn-primary btn-sm" type="submit">Execute</button>
+    </form>
+    <div class="table-wrap">
+      <table class="table app-table">
+        <thead>
+          <tr><th>Station</th><th class="text-end">Chargers</th>
+              <th class="text-end">Completed</th><th class="text-end">Revenue (₹)</th></tr>
+        </thead>
+        <tbody>
+          {% if sp_rows %}
+          {% for r in sp_rows %}
+          <tr>
+            <td><b>{{ r.station_name }}</b></td>
+            <td class="text-end mono">{{ r.total_chargers }}</td>
+            <td class="text-end mono">{{ r.completed_bookings }}</td>
+            <td class="text-end mono"><b>{{ r.total_revenue | inr }}</b></td>
+          </tr>
+          {% endfor %}
+          {% else %}
+          <tr><td colspan="4" class="muted text-center py-4">No completed bookings in {{ default_city }} yet.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    <header class="panel__head panel__head--sub">
+      <div>
+        <span class="eyebrow">Query 6 · nested subquery</span>
+        <h2>Above-average hubs</h2>
+      </div>
+    </header>
+    <ul class="rank-list">
+      {% for s in top_stations %}
+      <li>
+        <span class="rank-list__n mono">{{ loop.index }}</span>
+        <span class="rank-list__name">{{ s.station_name }}</span>
+        <span class="rank-list__val mono">₹{{ s.station_revenue | inr }}</span>
+      </li>
+      {% else %}
+      <li class="muted">No station exceeds the network average yet.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+
+<div class="container dash-grid dash-grid--wide">
+  <section class="panel fade-up">
+    <header class="panel__head">
+      <div>
+        <span class="eyebrow">Trigger output</span>
+        <h2>Recent audit activity</h2>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.audit') }}">View all</a>
+    </header>
+    <ul class="audit-list">
+      {% for log in recent_audit %}
+      <li>
+        <span class="audit-dot audit-dot--{{ log.action_type | lower }}"></span>
+        <div>
+          <b>{{ log.description }}</b>
+          <span class="muted small">{{ log.table_name }} · {{ log.action_type }} · record #{{ log.record_id }}</span>
+        </div>
+        <time class="mono small muted">{{ log.action_time | dt }}</time>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="panel panel--donut fade-up" style="animation-delay:.1s">
+    <header class="panel__head">
+      <div>
+        <span class="eyebrow">Booking mix</span>
+        <h2>Status split</h2>
+      </div>
+    </header>
+    <div class="chart-box chart-box--donut"><canvas id="statusChart" aria-label="Booking status doughnut" role="img"></canvas></div>
+  </section>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  (function () {
+    const green = '#0DA35D', greenSoft = 'rgba(13,163,93,.14)';
+    const ink = '#0B1F17', muted = '#6C7F76', line = '#E2EAE3';
+
+    new Chart(document.getElementById('cityChart'), {
+      type: 'bar',
+      data: {
+        labels: {{ city_chart | tojson }},
+        datasets: [{
+          label: 'Revenue (₹)',
+          data: {{ revenue_chart | tojson }},
+          backgroundColor: (ctx) => {
+            const { ctx: c, chartArea } = ctx.chart;
+            if (!chartArea) return green;
+            const g = c.createLinearGradient(0, chartArea.bottom, 0, chartArea.top);
+            g.addColorStop(0, 'rgba(13,163,93,.35)');
+            g.addColorStop(1, green);
+            return g;
+          },
+          borderRadius: 8, borderSkipped: false, maxBarThickness: 54
+        }]
+      },
+      options: {
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false },
+          tooltip: { callbacks: { label: (c) => ' ₹' + c.parsed.y.toLocaleString('en-IN') } } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: muted, font: { family: 'Inter' } } },
+          y: { beginAtZero: true, grid: { color: line },
+               ticks: { color: muted, callback: (v) => '₹' + (v / 1000) + 'k' } }
+        }
+      }
+    });
+
+    const statusMap = {{ status_rows | tojson }};
+    new Chart(document.getElementById('statusChart'), {
+      type: 'doughnut',
+      data: {
+        labels: statusMap.map(s => s.booking_status),
+        datasets: [{
+          data: statusMap.map(s => s.n),
+          backgroundColor: ['#0DA35D', '#0E7490', '#F59E0B'],
+          borderColor: '#fff', borderWidth: 3, hoverOffset: 6
+        }]
+      },
+      options: {
+        maintainAspectRatio: false, cutout: '62%',
+        plugins: { legend: { position: 'bottom',
+          labels: { color: ink, usePointStyle: true, padding: 16, font: { family: 'Inter', size: 12 } } } }
+      }
+    });
+  })();
+</script>
+{% endblock %}

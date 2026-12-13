@@ -1,0 +1,19 @@
+{
+  "name": "VoltSlot - Smart EV Charging & Slot Booking",
+  "short_name": "VoltSlot",
+  "description": "Book EV charging slots with conflict-free reservations, live charger status and transparent per-kWh billing.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F4F7F3",
+  "theme_color": "#0DA35D",
+  "icons": [
+    {
+      "src": "/static/img/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

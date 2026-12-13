@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-form-col">
+    <div class="auth-card fade-up">
+      <header class="auth-card__head">
+        <span class="eyebrow">Join VoltSlot</span>
+        <h1>Create your account</h1>
+        <p class="muted">Register once, book chargers anywhere on the network.</p>
+      </header>
+
+      <form method="post" novalidate class="auth-form">
+        <div class="field">
+          <label class="field__label" for="full_name">Full name</label>
+          <div class="input-shell">
+            <i class="bi bi-person"></i>
+            <input class="form-control" type="text" id="full_name" name="full_name"
+                   value="{{ form.get('full_name', '') }}" placeholder="Aarav Sharma"
+                   autocomplete="name" required autofocus>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-sm-7 field">
+            <label class="field__label" for="email">Email address</label>
+            <div class="input-shell">
+              <i class="bi bi-envelope"></i>
+              <input class="form-control" type="email" id="email" name="email"
+                     value="{{ form.get('email', '') }}" placeholder="you@example.com"
+                     autocomplete="email" required>
+            </div>
+          </div>
+          <div class="col-sm-5 field">
+            <label class="field__label" for="phone">Phone (10 digits)</label>
+            <div class="input-shell">
+              <i class="bi bi-phone"></i>
+              <input class="form-control" type="tel" id="phone" name="phone"
+                     value="{{ form.get('phone', '') }}" placeholder="9876543210"
+                     inputmode="numeric" maxlength="10" autocomplete="tel" required>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="password">Password</label>
+          <div class="input-shell">
+            <i class="bi bi-lock"></i>
+            <input class="form-control" type="password" id="password" name="password"
+                   placeholder="Minimum 6 characters" autocomplete="new-password"
+                   minlength="6" required>
+            <button type="button" class="input-shell__eye" data-toggle-password
+                    aria-label="Show password"><i class="bi bi-eye"></i></button>
+          </div>
+          <div class="field__hint">Stored as a salted scrypt hash — never in plain text.</div>
+        </div>
+
+        <button class="btn btn-primary btn-lg w-100" type="submit">
+          Create account <i class="bi bi-arrow-right ms-1"></i>
+        </button>
+      </form>
+
+      <p class="auth-card__foot muted">Already registered?
+        <a href="{{ url_for('auth.login') }}">Log in instead</a></p>
+    </div>
+  </div>
+
+  <aside class="auth-aside auth-aside--alt" aria-hidden="true">
+    <div class="auth-aside__inner">
+      <span class="auth-aside__bolt"><i class="bi bi-shield-check"></i></span>
+      <h2>Integrity first,<br>always.</h2>
+      <ul class="auth-aside__list">
+        <li><i class="bi bi-check2-circle"></i>UNIQUE email, phone &amp; plate enforcement</li>
+        <li><i class="bi bi-check2-circle"></i>Role-based access (ADMIN / USER)</li>
+        <li><i class="bi bi-check2-circle"></i>Every write leaves an audit trail</li>
+        <li><i class="bi bi-check2-circle"></i>Parameterised queries — no SQL injection</li>
+      </ul>
+      <div class="auth-aside__stat">
+        <b>3NF</b><span>zero redundancy schema</span>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

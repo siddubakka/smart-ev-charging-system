@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Manage chargers{% endblock %}
+
+{% block content %}
+<header class="page-head container">
+  <div class="fade-up">
+    <span class="eyebrow">Admin · charger units</span>
+    <h1>Chargers &amp; tariffs</h1>
+    <p class="page-sub">
+      Power and tariff pass through <span class="mono">CHECK (power_kw &gt; 0)</span> /
+      <span class="mono">CHECK (rate_per_kwh &gt; 0)</span> — try a negative rate to see it fire.
+    </p>
+  </div>
+  <button class="btn btn-primary fade-up" data-bs-toggle="modal" data-bs-target="#chargerModal"
+          style="animation-delay:.1s" data-charger-reset>
+    <i class="bi bi-plus-lg me-1"></i>Add charger
+  </button>
+</header>
+
+<div class="container">
+  <div class="table-wrap fade-up">
+    <table class="table app-table">
+      <thead>
+        <tr>
+          <th>#</th><th>Station</th><th>Plug</th><th class="text-end">Power</th>
+          <th class="text-end">Tariff</th><th>Status</th><th class="text-end">Bookings</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in chargers %}
+        <tr>
+          <td class="mono">{{ c.charger_id }}</td>
+          <td>
+            <b>{{ c.station_name }}</b>
+            <div class="muted small">{{ c.city }}</div>
+          </td>
+          <td><span class="plug-chip plug-chip--{{ c.connector_type | lower | replace('-', '') }}">{{ c.connector_type }}</span></td>
+          <td class="text-end mono">{{ '%g' % (c.power_kw | float) }} kW</td>
+          <td class="text-end mono"><b>₹{{ '%g' % (c.rate_per_kwh | float) }}</b>/kWh</td>
+          <td>
+            <span class="chip chip--sm {{ 'chip--ok' if c.status == 'AVAILABLE' else ('chip--warn' if c.status == 'OCCUPIED' else 'chip--danger') }}">
+              {{ c.status }}
+            </span>
+          </td>
+          <td class="text-end mono">{{ c.bookings }}</td>
+          <td class="text-end nowrap">
+            <button class="btn btn-ghost btn-sm" data-bs-toggle="modal" data-bs-target="#chargerModal"
+                    data-charger-edit
+                    data-id="{{ c.charger_id }}"
+                    data-station="{{ c.station_id }}"
+                    data-plug="{{ c.connector_type }}"
+                    data-power="{{ '%g' % (c.power_kw | float) }}"
+                    data-rate="{{ '%g' % (c.rate_per_kwh | float) }}"
+                    data-status="{{ c.status }}">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <form method="post" class="d-inline"
+                  data-confirm="Delete charger #{{ c.charger_id }}? Blocked by RESTRICT if bookings reference it.">
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="charger_id" value="{{ c.charger_id }}">
+              <button class="btn btn-outline-danger btn-sm" type="submit"><i class="bi bi-trash3"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal fade" id="chargerModal" tabindex="-1" aria-labelledby="chargerModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" id="chargerForm" method="post">
+      <header class="modal-header">
+        <h5 class="modal-title" id="chargerModalLabel">Add charger</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </header>
+      <div class="modal-body">
+        <div class="field">
+          <label class="field__label" for="c_station">Station</label>
+          <select class="form-select" id="c_station" name="station_id" required>
+            {% for s in stations %}
+            <option value="{{ s.station_id }}">{{ s.station_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="row g-3">
+          <div class="col-sm-4 field">
+            <label class="field__label" for="c_plug">Plug</label>
+            <select class="form-select" id="c_plug" name="connector_type">
+              <option>CCS2</option><option>Type-2</option><option>CHAdeMO</option>
+            </select>
+          </div>
+          <div class="col-sm-4 field">
+            <label class="field__label" for="c_power">Power (kW)</label>
+            <input class="form-control" type="number" id="c_power" name="power_kw"
+                   min="0.1" step="0.1" placeholder="60" required>
+          </div>
+          <div class="col-sm-4 field">
+            <label class="field__label" for="c_rate">₹ / kWh</label>
+            <input class="form-control" type="number" id="c_rate" name="rate_per_kwh"
+                   min="0.1" step="0.01" placeholder="15" required>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="c_status">Live status</label>
+          <select class="form-select" id="c_status" name="status">
+            <option>AVAILABLE</option><option>OCCUPIED</option><option>FAULTY</option>
+          </select>
+          <div class="field__hint field__hint--warn">Demo: enter power = −5 and save — the
+            CHECK constraint rejects it before the app can.</div>
+        </div>
+      </div>
+      <footer class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="chargerSubmit">Save charger</button>
+      </footer>
+      <input type="hidden" name="action" value="add" id="c_action">
+      <input type="hidden" name="charger_id" id="c_id">
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}All bookings{% endblock %}
+
+{% block content %}
+<header class="page-head container">
+  <div class="fade-up">
+    <span class="eyebrow">Admin · reservations</span>
+    <h1>All bookings</h1>
+    <p class="page-sub">Completing or cancelling fires <span class="mono">trg_after_booking_update</span> —
+      the charger is released and the audit row appears automatically.</p>
+  </div>
+</header>
+
+<div class="container">
+  <nav class="filter-tabs fade-up" aria-label="Filter bookings">
+    <a class="filter-tab {{ 'is-active' if status == '' }}" href="{{ url_for('admin.bookings') }}">All</a>
+    {% for s in ['CONFIRMED', 'COMPLETED', 'CANCELLED'] %}
+    <a class="filter-tab {{ 'is-active' if status == s }}" href="{{ url_for('admin.bookings', status=s) }}">{{ s }}</a>
+    {% endfor %}
+  </nav>
+
+  <div class="table-wrap fade-up" style="animation-delay:.08s">
+    <table class="table app-table">
+      <thead>
+        <tr>
+          <th>#</th><th>Driver</th><th>Vehicle</th><th>Station</th><th>Slot window</th>
+          <th class="text-end">Amount</th><th>Payment</th><th>Status</th><th class="text-end">Settle</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td class="mono">{{ b.booking_id }}</td>
+          <td>
+            <b>{{ b.full_name }}</b>
+            <div class="muted small">{{ b.email }}</div>
+          </td>
+          <td class="mono small">{{ b.registration_no }}</td>
+          <td>
+            {{ b.station_name }}
+            <div class="muted small">{{ b.city }} · {{ b.connector_type }} {{ '%g' % (b.power_kw | float) }}kW</div>
+          </td>
+          <td class="nowrap small">{{ b.start_time | dt }}<div class="muted">→ {{ b.end_time | dt }}</div></td>
+          <td class="text-end mono"><b>₹{{ b.total_amount | inr }}</b></td>
+          <td>
+            <span class="chip chip--sm {{ 'chip--ok' if b.payment_status == 'PAID' else ('chip--warn' if b.payment_status == 'PENDING' else 'chip--ghost') }}">{{ b.payment_status }}</span>
+            <div class="muted small">{{ b.payment_method }}</div>
+          </td>
+          <td>
+            <span class="chip chip--sm {{ 'chip--ok' if b.booking_status == 'COMPLETED' else ('chip--danger' if b.booking_status == 'CANCELLED' else 'chip--info') }}">{{ b.booking_status }}</span>
+          </td>
+          <td class="text-end nowrap">
+            {% if b.booking_status == 'CONFIRMED' %}
+            <form method="post" class="d-inline">
+              <input type="hidden" name="booking_id" value="{{ b.booking_id }}">
+              <input type="hidden" name="action" value="complete">
+              <button class="btn btn-primary btn-sm" type="submit">Complete</button>
+            </form>
+            <form method="post" class="d-inline" data-confirm="Cancel and refund booking #{{ b.booking_id }}?">
+              <input type="hidden" name="booking_id" value="{{ b.booking_id }}">
+              <input type="hidden" name="action" value="cancel">
+              <button class="btn btn-outline-danger btn-sm" type="submit">Cancel</button>
+            </form>
+            {% else %}
+            <span class="muted">settled</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="text-center muted py-5">No {{ status | lower }} bookings.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

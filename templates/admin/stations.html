@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Manage stations{% endblock %}
+
+{% block content %}
+<header class="page-head container">
+  <div class="fade-up">
+    <span class="eyebrow">Admin · Chapter 3.3.1</span>
+    <h1>Charging stations</h1>
+    <p class="page-sub">Create, edit, pause or remove hubs. Deletion respects foreign-key history.</p>
+  </div>
+  <button class="btn btn-primary fade-up" data-bs-toggle="modal" data-bs-target="#stationModal"
+          style="animation-delay:.1s" data-station-reset>
+    <i class="bi bi-plus-lg me-1"></i>Add station
+  </button>
+</header>
+
+<div class="container">
+  <div class="table-wrap fade-up">
+    <table class="table app-table">
+      <thead>
+        <tr>
+          <th>#</th><th>Station</th><th>City</th><th>Address</th>
+          <th class="text-end">Chargers</th><th class="text-end">Revenue (₹)</th>
+          <th>Status</th><th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in stations %}
+        <tr>
+          <td class="mono">{{ s.station_id }}</td>
+          <td><b>{{ s.station_name }}</b></td>
+          <td>{{ s.city }}</td>
+          <td class="muted small">{{ s.address }}</td>
+          <td class="text-end mono">{{ s.free | int }}<span class="muted">/{{ s.chargers }}</span></td>
+          <td class="text-end mono"><b>{{ s.revenue | inr }}</b></td>
+          <td>
+            <span class="chip chip--sm {{ 'chip--ok' if s.status == 'ACTIVE' else 'chip--warn' }}">{{ s.status }}</span>
+          </td>
+          <td class="text-end nowrap">
+            <button class="btn btn-ghost btn-sm" data-bs-toggle="modal" data-bs-target="#stationModal"
+                    data-station-edit
+                    data-id="{{ s.station_id }}"
+                    data-name="{{ s.station_name }}"
+                    data-city="{{ s.city }}"
+                    data-address="{{ s.address }}"
+                    data-status="{{ s.status }}">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <form method="post" class="d-inline" data-confirm="Toggle status of {{ s.station_name }}?">
+              <input type="hidden" name="action" value="toggle">
+              <input type="hidden" name="station_id" value="{{ s.station_id }}">
+              <button class="btn btn-ghost btn-sm" type="submit" title="Toggle maintenance">
+                <i class="bi bi-toggle2-{{ 'on' if s.status == 'ACTIVE' else 'off' }}"></i>
+              </button>
+            </form>
+            <form method="post" class="d-inline"
+                  data-confirm="Delete {{ s.station_name }}? Its chargers are removed by CASCADE; bookings keep history via RESTRICT.">
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="station_id" value="{{ s.station_id }}">
+              <button class="btn btn-outline-danger btn-sm" type="submit"><i class="bi bi-trash3"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal fade" id="stationModal" tabindex="-1" aria-labelledby="stationModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" id="stationForm" method="post">
+      <header class="modal-header">
+        <h5 class="modal-title" id="stationModalLabel">Add station</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </header>
+      <div class="modal-body">
+        <div class="field">
+          <label class="field__label" for="s_name">Station name</label>
+          <input class="form-control" type="text" id="s_name" name="station_name"
+                 maxlength="100" placeholder="GreenVolt Hub - Koramangala" required>
+        </div>
+        <div class="row g-3">
+          <div class="col-sm-4 field">
+            <label class="field__label" for="s_city">City</label>
+            <input class="form-control" type="text" id="s_city" name="city"
+                   maxlength="50" placeholder="Bengaluru" required>
+          </div>
+          <div class="col-sm-8 field">
+            <label class="field__label" for="s_status">Status</label>
+            <select class="form-select" id="s_status" name="status">
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="MAINTENANCE">MAINTENANCE</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="s_address">Address</label>
+          <input class="form-control" type="text" id="s_address" name="address"
+                 maxlength="200" placeholder="12th Main Road, Koramangala 5th Block" required>
+        </div>
+      </div>
+      <footer class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="stationSubmit">Save station</button>
+      </footer>
+      <input type="hidden" name="action" value="add" id="s_action">
+      <input type="hidden" name="station_id" id="s_id">
+    </form>
+  </div>
+</div>
+{% endblock %}
