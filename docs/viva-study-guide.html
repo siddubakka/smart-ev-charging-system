@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VoltSlot — Viva Study Guide</title>
+<style>
+  :root{
+    --green:#16a34a; --green-dark:#14532d; --green-soft:#f0fdf4;
+    --ink:#1c1c1c; --muted:#555; --line:#e5e7eb;
+    --red:#dc2626; --red-soft:#fef2f2;
+    --blue:#1d4ed8; --blue-soft:#eff6ff;
+    --amber:#b45309; --amber-soft:#fffbeb;
+  }
+  *{box-sizing:border-box}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink); background:#fff; margin:0; padding:0 16px 60px;
+    font-size:17px; line-height:1.65;
+  }
+  header{
+    background:linear-gradient(135deg,var(--green-dark),var(--green));
+    color:#fff; margin:0 -16px 20px; padding:28px 20px 22px; border-radius:0 0 18px 18px;
+  }
+  header h1{margin:0 0 6px; font-size:26px; line-height:1.25}
+  header p{margin:4px 0 0; opacity:.92; font-size:15px}
+  h2{
+    font-size:21px; color:var(--green-dark); margin:38px 0 10px;
+    padding:8px 12px; background:var(--green-soft); border-left:5px solid var(--green);
+    border-radius:6px; page-break-after:avoid;
+  }
+  h3{font-size:18px; color:var(--ink); margin:24px 0 8px; page-break-after:avoid}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0; padding-left:24px}
+  li{margin:6px 0}
+  table{
+    width:100%; border-collapse:collapse; margin:12px 0; font-size:15px;
+    page-break-inside:avoid;
+  }
+  th,td{border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top}
+  th{background:var(--green-soft); color:var(--green-dark); font-weight:600}
+  .scroll{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:12px 0}
+  .box{
+    border-radius:10px; padding:12px 14px; margin:14px 0; font-size:16px;
+    page-break-inside:avoid;
+  }
+  .say{background:var(--blue-soft); border-left:5px solid var(--blue)}
+  .good{background:var(--green-soft); border-left:5px solid var(--green)}
+  .warn{background:var(--red-soft); border-left:5px solid var(--red)}
+  .note{background:var(--amber-soft); border-left:5px solid var(--amber)}
+  .box b.tag{display:block; font-size:13px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); margin-bottom:4px}
+  code{
+    background:#f3f4f6; padding:2px 6px; border-radius:5px;
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:14.5px; color:#be123c;
+    word-break:break-word;
+  }
+  pre{
+    background:#f8fafc; border:1px solid var(--line); border-radius:10px;
+    padding:12px; overflow-x:auto; font-size:13.5px; line-height:1.5;
+    font-family:ui-monospace,Menlo,Consolas,monospace; color:#334155;
+    page-break-inside:avoid;
+  }
+  pre code{background:none; padding:0; color:inherit}
+  .toc{background:#f9fafb; border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin:16px 0}
+  .toc a{color:var(--green-dark); text-decoration:none; font-weight:600; font-size:15.5px}
+  .toc li{margin:5px 0}
+  .pill{
+    display:inline-block; background:var(--green); color:#fff; border-radius:999px;
+    padding:1px 10px; font-size:13px; font-weight:700; margin-right:6px;
+  }
+  .num-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(105px,1fr)); gap:10px; margin:14px 0}
+  .num-grid .card{
+    background:var(--green-soft); border:1px solid #bbf7d0; border-radius:12px;
+    text-align:center; padding:12px 6px;
+  }
+  .num-grid .card .big{font-size:24px; font-weight:800; color:var(--green-dark); display:block}
+  .num-grid .card .lbl{font-size:12.5px; color:var(--muted)}
+  .qa{border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin:10px 0; page-break-inside:avoid}
+  .qa .q{font-weight:700; color:var(--green-dark)}
+  .qa .a{margin-top:4px}
+  .red{color:var(--red)} .grn{color:var(--green)} .mut{color:var(--muted); font-size:14px}
+  footer{margin-top:44px; text-align:center; color:var(--muted); font-size:13.5px}
+  .kbd{background:#1c1c1c; color:#fff; border-radius:5px; padding:1px 7px; font-size:13px}
+  @media print{
+    body{font-size:12.5px; padding:0 10px 20px}
+    header{margin:0 -10px 12px; padding:16px}
+    h2{font-size:16px; margin-top:18px}
+    h3{font-size:13.5px; margin-top:12px}
+    .toc{display:none}
+    table{font-size:11px} th,td{padding:4px 6px}
+    pre{font-size:10.5px}
+    .box{font-size:11.5px; padding:8px 10px}
+    .qa{font-size:11.5px}
+    .num-grid .card .big{font-size:17px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚡ VoltSlot — Viva Study Guide</h1>
+  <p>Smart EV Charging Station &amp; Slot Booking System · DBMS Mini Project (1BCS303)</p>
+  <p>Read this tonight/tomorrow on your phone · Everything your guide can ask</p>
+</header>
+
+<div class="toc">
+  <b>Contents</b>
+  <ol>
+    <li><a href="#glance">Numbers to memorise</a></li>
+    <li><a href="#story">How we designed the database</a></li>
+    <li><a href="#tables">The 7 tables — one by one</a></li>
+    <li><a href="#er">Relationships (ER)</a></li>
+    <li><a href="#normal">Normalisation 1NF / 2NF / 3NF</a></li>
+    <li><a href="#constraints">Constraints cheat sheet</a></li>
+    <li><a href="#index">Indexes &amp; EXPLAIN (simple!)</a></li>
+    <li><a href="#triggers">Triggers &amp; stored procedure</a></li>
+    <li><a href="#txn">Transaction &amp; ACID (double-booking)</a></li>
+    <li><a href="#queries">The 4 queries — line by line</a></li>
+    <li><a href="#errors">Error handling</a></li>
+    <li><a href="#testing">Testing &amp; project facts</a></li>
+    <li><a href="#qa">Big question bank (30+ Q&amp;A)</a></li>
+    <li><a href="#demo">Demo script for viva day</a></li>
+    <li><a href="#lastmin">5-minute last-minute sheet</a></li>
+  </ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="glance">1 · Numbers to memorise (30 seconds)</h2>
+
+<div class="num-grid">
+  <div class="card"><span class="big">7</span><span class="lbl">tables</span></div>
+  <div class="card"><span class="big">3</span><span class="lbl">indexes</span></div>
+  <div class="card"><span class="big">2</span><span class="lbl">triggers</span></div>
+  <div class="card"><span class="big">1</span><span class="lbl">procedure</span></div>
+  <div class="card"><span class="big">3NF</span><span class="lbl">normal form</span></div>
+  <div class="card"><span class="big">42/42</span><span class="lbl">tests pass</span></div>
+</div>
+
+<div class="num-grid">
+  <div class="card"><span class="big">6</span><span class="lbl">users</span></div>
+  <div class="card"><span class="big">8</span><span class="lbl">vehicles</span></div>
+  <div class="card"><span class="big">8</span><span class="lbl">stations</span></div>
+  <div class="card"><span class="big">22</span><span class="lbl">chargers</span></div>
+  <div class="card"><span class="big">34</span><span class="lbl">bookings</span></div>
+  <div class="card"><span class="big">34</span><span class="lbl">payments</span></div>
+  <div class="card"><span class="big">75</span><span class="lbl">audit rows</span></div>
+</div>
+
+<div class="scroll"><table>
+<tr><th>Charger status split</th><th>16 AVAILABLE · 4 OCCUPIED · 2 FAULTY</th></tr>
+<tr><th>Stack</th><th>HTML5 + CSS3 + JS + Bootstrap 5 · Python Flask 3 · MySQL 8.0 · PyMySQL</th></tr>
+<tr><th>Tables</th><th>users, vehicles, stations, chargers, bookings, payments, audit_logs</th></tr>
+<tr><th>Demo logins</th><th>Admin: <code>admin@evcharge.in / admin@123</code> · User: <code>aarav@example.com / user@123</code></th></tr>
+<tr><th>Team</th><th>Sidrameshwar (1BY25CS280), Rohan Raikar (1TE25CS232), Mohit Gurav (1TD25CS169)</th></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="story">2 · How we designed the database (the story)</h2>
+
+<p>When the guide asks <b>"How did you get this design?"</b> tell it in 5 steps:</p>
+
+<ol>
+  <li><b>Read the problem statement</b> and listed the "nouns": owners, vehicles, stations, chargers, bookings, payments, plus a need to record <i>who changed what</i> (audit).</li>
+  <li><b>Drew the ER diagram</b> — 7 entities, attributes, keys, relationships with crow's-foot notation.</li>
+  <li><b>Converted ER → relational tables</b> — each entity became a table, each relationship became a foreign key, cardinality decided the constraint action (CASCADE / RESTRICT).</li>
+  <li><b>Normalised to 3NF</b> — removed repeating groups and transitive dependencies (details in section 5).</li>
+  <li><b>Added the safety layer</b> — CHECK constraints, UNIQUE keys, indexes, 2 triggers, 1 stored procedure, and transactions in the booking code.</li>
+</ol>
+
+<div class="box say"><b class="tag">🎤 Say this</b>
+"We followed the standard pipeline: requirement analysis → ER diagram → relational schema → normalisation to 3NF → constraints, indexes, triggers and transactions. Seven tables came out of it."</div>
+
+<!-- ============================================================ -->
+<h2 id="tables">3 · The 7 tables — one by one (in plain words)</h2>
+
+<h3>① users — who uses the system</h3>
+<div class="scroll"><table>
+<tr><th>Column</th><th>Type</th><th>Plain meaning</th></tr>
+<tr><td>user_id</td><td>INT PK AUTO_INCREMENT</td><td>Permanent number for each user. Short, never changes, joins are fast.</td></tr>
+<tr><td>full_name</td><td>VARCHAR(80) NOT NULL</td><td>Name — must be filled.</td></tr>
+<tr><td>email</td><td>VARCHAR(120) <b>UNIQUE</b></td><td>Two accounts cannot share an e-mail → duplicate signup rejected (error 1062).</td></tr>
+<tr><td>phone</td><td>VARCHAR(15) <b>UNIQUE</b></td><td>Same idea for phone number.</td></tr>
+<tr><td>password_hash</td><td>VARCHAR(255) NOT NULL</td><td>Stored as a salted hash — <b>never plain text</b>.</td></tr>
+<tr><td>role</td><td>ENUM('ADMIN','USER')</td><td>Only two allowed values. Drives role-based access (RBAC).</td></tr>
+<tr><td>created_at</td><td>DATETIME DEFAULT CURRENT_TIMESTAMP</td><td>Filled automatically by MySQL.</td></tr>
+</table></div>
+
+<h3>② vehicles — each vehicle belongs to one user</h3>
+<ul>
+  <li><code>vehicle_id</code> PK · <code>user_id</code> FK → users <b>ON DELETE CASCADE</b> (delete owner ⇒ their vehicles vanish, no orphans).</li>
+  <li><code>registration_no</code> <b>UNIQUE</b> — one profile per vehicle number.</li>
+  <li><code>battery_capacity_kwh</code> DECIMAL <b>CHECK (&gt; 0)</b> — zero/negative battery rejected by the DB.</li>
+  <li><code>make_model</code>, <code>connector_type</code> — connector type is used later for <b>plug-match check</b> before booking.</li>
+</ul>
+
+<h3>③ stations — the charging hubs</h3>
+<ul>
+  <li><code>station_id</code> PK, <code>station_name</code>, <code>city</code>, <code>address</code>.</li>
+  <li><code>total_chargers</code> CHECK (&gt;= 0) — a small denormalised counter (kept correct by admin CRUD).</li>
+  <li><code>status ENUM('ACTIVE','MAINTENANCE')</code> — booking code refuses a station under maintenance.</li>
+</ul>
+
+<h3>④ chargers — individual plug units (station has many)</h3>
+<ul>
+  <li><code>charger_id</code> PK · <code>station_id</code> FK → stations <b>CASCADE</b>.</li>
+  <li><code>power_kw</code> CHECK (&gt; 0), <code>rate_per_kwh</code> CHECK (&gt; 0) — pricing inputs.</li>
+  <li><code>status ENUM('AVAILABLE','OCCUPIED','FAULTY')</code> — <b>the field our triggers flip automatically</b> (seed: 16 / 4 / 2).</li>
+</ul>
+
+<h3>⑤ bookings — the core transactional table</h3>
+<ul>
+  <li>3 foreign keys: <code>user_id</code> <b>CASCADE</b>, <code>vehicle_id</code> <b>RESTRICT</b>, <code>charger_id</code> <b>RESTRICT</b>.</li>
+  <li><code>start_time</code>, <code>end_time</code> + <b>CHECK (end_time &gt; start_time)</b> — impossible to store a backwards time window (error 3819).</li>
+  <li><code>energy_kwh</code>, <code>total_amount</code> CHECK (&gt;= 0), <code>booking_status ENUM('CONFIRMED','COMPLETED','CANCELLED')</code>.</li>
+</ul>
+<div class="box note"><b class="tag">Why RESTRICT on vehicle/charger?</b>
+Booking history is precious. You may NOT delete a vehicle or charger that bookings point to (error 1451 → "Cannot delete: referenced by existing bookings"). But deleting a <i>user</i> cascades — the whole account leaves cleanly.</div>
+
+<h3>⑥ payments — exactly one per booking</h3>
+<ul>
+  <li><code>booking_id</code> FK <b>UNIQUE</b> → this one keyword enforces <b>1 : 1</b> (no double payment ever).</li>
+  <li><code>amount</code> CHECK (&gt;= 0), <code>payment_method ENUM('UPI','CARD','WALLET')</code>, <code>payment_status ENUM('PAID','PENDING','REFUNDED')</code>.</li>
+  <li>CASCADE — payment dies with its booking.</li>
+</ul>
+
+<h3>⑦ audit_logs — the black box</h3>
+<ul>
+  <li><code>log_id</code> PK, <code>table_name</code>, <code>action_type</code>, <code>record_id</code>, <code>description</code>, <code>action_time</code> (auto).</li>
+  <li><b>Deliberately NO foreign key</b> → the trail survives even after the audited row is deleted.</li>
+  <li>Written <b>only by triggers</b>, never by app code → nobody can "forget" to log. Seed produced <b>75 rows automatically</b>.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="er">4 · Relationships (ER diagram talk)</h2>
+
+<pre>
+users 1 ──── M vehicles     (one owner, many vehicles)
+users M ──── M bookings     (one owner, many bookings)
+vehicles 1 ── M bookings    (one vehicle, many bookings over time)
+stations 1 ── M chargers    (one hub, many plug units)
+chargers 1 ── M bookings    (one charger, many bookings over time)
+bookings 1 ── 1 payments    (UNIQUE foreign key enforces it)
+bookings 1 ──── audit_logs  (trigger writes the trail)</pre>
+
+<div class="box say"><b class="tag">🎤 Say this</b>
+"Cardinality: users–vehicles is one-to-many, users–bookings is many-to-many resolved through the bookings table, stations–chargers is one-to-many, and bookings–payments is one-to-one enforced by a UNIQUE foreign key."</div>
+
+<p class="mut">Notation: crow's foot on the "many" side. Participation is total for vehicles/chargers (NOT NULL), partial for stations — which is why Q1 uses LEFT JOIN (a station may still have zero chargers).</p>
+
+<!-- ============================================================ -->
+<h2 id="normal">5 · Normalisation 1NF → 2NF → 3NF (plain English)</h2>
+
+<h3>1NF — no lists inside a cell</h3>
+<p>Every cell holds ONE value. We do <b>not</b> store <code>chargers = "C1,C2,C3"</code> inside a station row — each charger is its own row. ✔</p>
+
+<h3>2NF — no partial dependency</h3>
+<p>Every non-key column must depend on the <b>whole</b> primary key. Our PKs are all single-column (<code>user_id</code> etc.), so this is automatic. The classic violation: if <code>bookings</code> had a composite key <code>(user_id, charger_id)</code>, then the user's <code>email</code> would depend only on <code>user_id</code> — half the key → 2NF broken → fix = move user data into <code>users</code>. That's exactly why the ER step put it there.</p>
+
+<h3>3NF — no transitive dependency (non-key → non-key)</h3>
+<ul>
+  <li>A charger does <b>not</b> store its city. City lives in <code>stations</code>, reached via <code>station_id</code>. Storing it would be <code>charger → station → city</code> = transitive = 3NF broken.</li>
+  <li>A booking stores <code>user_id</code>, NOT the user's e-mail.</li>
+</ul>
+
+<div class="box note"><b class="tag">Expected question: "Isn't total_amount / total_chargers denormalisation?"</b>
+Yes — <i>controlled</i> denormalisation with reasons:
+<ul style="margin-bottom:0">
+<li><code>total_chargers</code> — avoids COUNT(*) on every page load; admin CRUD keeps it correct.</li>
+<li><code>bookings.total_amount</code> — a <b>money snapshot</b>. If the tariff changes tomorrow, yesterday's bill must not change. It stores a historical fact, not a derivable value → justified exception.</li>
+</ul></div>
+
+<!-- ============================================================ -->
+<h2 id="constraints">6 · Constraints cheat sheet</h2>
+
+<div class="scroll"><table>
+<tr><th>Constraint</th><th>Where in our DB</th><th>Stops what</th></tr>
+<tr><td>PRIMARY KEY</td><td>every <code>*_id</code></td><td>duplicate rows, NULL identity</td></tr>
+<tr><td>AUTO_INCREMENT</td><td>all PKs</td><td>key collisions; app doesn't manage IDs</td></tr>
+<tr><td>UNIQUE</td><td>email, phone, registration_no, payments.booking_id</td><td>duplicate accounts &amp; double payments (error 1062)</td></tr>
+<tr><td>FOREIGN KEY</td><td>6 FKs</td><td>orphan rows (errors 1451 / 1452)</td></tr>
+<tr><td>ON DELETE CASCADE</td><td>user→vehicles, user→bookings, booking→payment, station→charger</td><td>garbage left after deletes</td></tr>
+<tr><td>ON DELETE RESTRICT</td><td>booking→vehicle, booking→charger</td><td>losing booking history</td></tr>
+<tr><td>CHECK</td><td>end_time&gt;start_time, power_kw&gt;0, rate&gt;0, amount≥0, battery&gt;0, total_chargers≥0</td><td>invalid business data (3819/3820/4025)</td></tr>
+<tr><td>NOT NULL</td><td>most columns</td><td>accidentally blank fields (1048)</td></tr>
+<tr><td>ENUM</td><td>role, 3 status fields, payment method</td><td>values outside the allowed domain</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="index">7 · Indexes &amp; EXPLAIN — explained simply</h2>
+
+<h3>What is an index?</h3>
+<p>An index is the <b>"index page at the back of a book"</b>. Instead of reading every row (every page), MySQL jumps straight to the answer.</p>
+
+<h3>Our 3 indexes</h3>
+<div class="scroll"><table>
+<tr><th>Index</th><th>Makes this fast</th></tr>
+<tr><td><code>idx_stations_city</code> on stations(city)</td><td>the station search page's city filter</td></tr>
+<tr><td><code>idx_bookings_user_status (user_id, booking_status)</code></td><td>"My Bookings" page + admin filter — <b>this is the one EXPLAIN proves</b></td></tr>
+<tr><td><code>idx_bookings_charger_window (charger_id, start_time, end_time)</code></td><td>the double-booking overlap/lock query</td></tr>
+</table></div>
+
+<h3>EXPLAIN in 30 seconds</h3>
+<div class="box say"><b class="tag">What EXPLAIN is</b>
+EXPLAIN = asking MySQL: <b>"Don't run it — just tell me HOW you would find the rows."</b> Like asking a librarian which aisle they'd walk to before fetching a book.</div>
+
+<p>Real output from our database:</p>
+<pre>
+type  : ref                           🟢 used a shortcut, not the whole table
+key   : idx_bookings_user_status      🟢 it used OUR index
+rows  : 1                             🟢 expects to read just 1 row
+Extra : Using index condition         🟢 confirmation</pre>
+
+<div class="scroll"><table>
+<tr><th>Good output</th><th>Bad output</th></tr>
+<tr><td class="grn"><code>type: ref</code> — used an index<br><code>key: idx_...</code> — our index<br><code>rows: 1</code> — tiny work</td><td class="red"><code>type: ALL</code> — full table scan<br><code>key: NULL</code> — no index<br><code>rows: 34+</code> — reads everything</td></tr>
+</table></div>
+
+<div class="box say"><b class="tag">🎤 Say this</b>
+"EXPLAIN shows the query plan. Without an index it's a full table scan. Our composite index gives <code>type=ref</code>, <code>key=idx_bookings_user_status</code>, <code>rows=1</code> — proof the optimiser uses our index."</div>
+
+<p class="mut">Trade-off to mention if pushed: every index speeds reads but slows writes (MySQL must update it too), so we indexed only hot lookup paths — 3 out of many possible.</p>
+
+<!-- ============================================================ -->
+<h2 id="triggers">8 · Triggers &amp; stored procedure</h2>
+
+<h3>Trigger 1 — after a booking is inserted</h3>
+<pre>
+AFTER INSERT ON bookings, FOR EACH ROW
+  1) UPDATE chargers SET status='OCCUPIED'
+     WHERE charger_id = NEW.charger_id
+  2) INSERT INTO audit_logs ... 'Slot booked on charger X'</pre>
+<p><code>NEW</code> = the row that was just inserted. Result: <b>the app never touches charger status — the database keeps itself consistent.</b></p>
+
+<h3>Trigger 2 — after a booking is updated</h3>
+<pre>
+AFTER UPDATE ON bookings
+  IF NEW.booking_status IN ('COMPLETED','CANCELLED')
+     → charger back to AVAILABLE + audit row
+     ELSE → do nothing</pre>
+<p>The <code>IF</code> guard matters: editing a booking without changing its status will <b>not</b> wrongly free the charger.</p>
+
+<div class="box note"><b class="tag">"Why DELIMITER //?"</b>
+The trigger body contains <code>;</code> inside BEGIN…END. MySQL would stop at the first inner <code>;</code>, so we temporarily change the statement terminator.</div>
+
+<h3>Stored procedure — sp_get_station_summary(IN p_city)</h3>
+<pre>
+stations ⟕ chargers ⟕ bookings(COMPLETED)
+GROUP BY station, COALESCE(SUM(amount),0)
+→ per-station: chargers, completed bookings, revenue for one city</pre>
+<p><b>Why a procedure?</b> Pre-compiled, one round-trip, single source of truth for the report logic. It's called with a city name parameter.</p>
+
+<div class="box good"><b class="tag">Proof it works</b>
+75 audit rows exist in the database and <b>nobody inserted them by hand</b> — the triggers wrote all of them.</div>
+
+<!-- ============================================================ -->
+<h2 id="txn">9 · The booking transaction &amp; ACID (most asked!)</h2>
+
+<p>This runs inside <b>one transaction</b> in <code>evapp/booking.py</code>:</p>
+
+<pre>
+BEGIN
+ 1. SELECT booking_id ... FROM bookings
+    WHERE charger_id=? AND status='CONFIRMED'
+      AND start_time &lt; :end AND end_time &gt; :start
+    FOR UPDATE                    ← takes a row lock
+    → clash found? → raise SlotConflict → ROLLBACK
+      ("Nothing was written - pick another window")
+
+ 2. INSERT INTO bookings ...      ← trigger fires:
+                                   charger → OCCUPIED + audit row
+ 3. INSERT INTO payments ... ('PAID')
+COMMIT      (any exception → automatic ROLLBACK)</pre>
+
+<div class="scroll"><table>
+<tr><th>ACID</th><th>How our project satisfies it</th></tr>
+<tr><td><b>A</b>tomicity</td><td>booking + payment (+ charger update) commit together or <b>not at all</b>. Exception ⇒ ROLLBACK — never a booking without its payment.</td></tr>
+<tr><td><b>C</b>onsistency</td><td>FK / CHECK / ENUM invariants hold before &amp; after; trigger keeps <code>chargers.status</code> valid.</td></tr>
+<tr><td><b>I</b>solation</td><td><code>SELECT … FOR UPDATE</code> locks the overlapping rows. Two users racing for the same slot are serialised — the second waits, re-reads, sees the clash → <b>SlotConflict</b>. Double-booking is impossible.</td></tr>
+<tr><td><b>D</b>urability</td><td>InnoDB commits to the redo log — a crash after COMMIT cannot lose the booking.</td></tr>
+</table></div>
+
+<h3>Validation that happens BEFORE the transaction</h3>
+<ol>
+  <li>charger exists? 2) station ACTIVE? 3) not FAULTY? 4) <b>connector matches the vehicle</b> (plug mismatch alert)</li>
+  <li>compute: <code>energy = power_kw × hours × load_factor</code>, <code>amount = energy × rate_per_kwh</code></li>
+</ol>
+
+<div class="box say"><b class="tag">🎤 Say this</b>
+"Double-booking is prevented by a pessimistic row lock — SELECT … FOR UPDATE on the overlapping window inside the transaction. The loser gets a SlotConflict and everything rolls back."</div>
+
+<!-- ============================================================ -->
+<h2 id="queries">10 · The 4 report queries — line by line</h2>
+
+<h3>Q1 — station master with charger roll-up</h3>
+<pre>
+SELECT s.station_id, s.station_name, s.city, s.status,
+       COUNT(c.charger_id)          AS chargers,    -- how many plugs
+       SUM(c.status = 'AVAILABLE')  AS free_now,    -- TRUE=1 in MySQL → counts free ones
+       MIN(c.rate_per_kwh)          AS from_rate    -- cheapest = "from ₹x"
+FROM stations s
+LEFT JOIN chargers c ON c.station_id = s.station_id
+GROUP BY s.station_id, s.station_name, s.city, s.status
+ORDER BY s.city, s.station_name;</pre>
+<ul>
+  <li><b>LEFT JOIN</b> (not INNER): stations with zero chargers still appear.</li>
+  <li><b>Boolean trick:</b> <code>SUM(status='AVAILABLE')</code> adds 1s and 0s → count of free chargers.</li>
+  <li><b>GROUP BY</b> lists every non-aggregated selected column (ONLY_FULL_GROUP_BY safe) → one row per station.</li>
+</ul>
+
+<h3>Optimisation — EXPLAIN</h3>
+<pre>
+EXPLAIN SELECT b.booking_id, b.start_time, b.total_amount
+FROM bookings b
+WHERE b.user_id = 1 AND b.booking_status = 'CONFIRMED';</pre>
+<p>Output shows <code>key = idx_bookings_user_status</code>, <code>type = ref</code>, <code>rows = 1</code> → the optimiser chose our index. <b>This is the optimisation evidence (CO3).</b></p>
+
+<h3>Q8 — city-wise revenue (aggregate + HAVING + COALESCE)</h3>
+<pre>
+SELECT s.city, COUNT(b.booking_id) AS total_bookings,
+       COALESCE(SUM(b.energy_kwh),0)  AS total_energy_kwh,
+       COALESCE(SUM(b.total_amount),0) AS total_revenue_inr
+FROM stations s
+LEFT JOIN chargers c ON s.station_id = c.station_id
+LEFT JOIN bookings b ON c.charger_id = b.charger_id
+                    AND b.booking_status='COMPLETED'   -- filter lives HERE
+GROUP BY s.city
+HAVING COUNT(b.booking_id) &gt;= 1
+ORDER BY total_revenue_inr DESC;</pre>
+<ul>
+  <li><b>COMPLETED-only</b> condition is in the JOIN, not WHERE — putting it in WHERE would turn the LEFT JOIN into an INNER join and drop empty cities.</li>
+  <li><b>COALESCE</b> turns NULL into 0 for cities with no completed bookings.</li>
+  <li><b>HAVING</b> filters after grouping (WHERE cannot see aggregates).</li>
+  <li>Result: Bengaluru ₹22,402.83 tops the seed data.</li>
+</ul>
+
+<h3>Q4 — 4-table INNER JOIN (booking history)</h3>
+<pre>
+SELECT b.booking_id, u.full_name, v.registration_no,
+       s.station_name, c.connector_type,
+       b.start_time, b.total_amount, b.booking_status
+FROM bookings b
+INNER JOIN users u    ON b.user_id    = u.user_id
+INNER JOIN vehicles v ON b.vehicle_id = v.vehicle_id
+INNER JOIN chargers c ON b.charger_id  = c.charger_id
+INNER JOIN stations s ON c.station_id  = s.station_id
+ORDER BY b.start_time DESC
+LIMIT 12;</pre>
+<ul>
+  <li>Chain: <code>bookings → users / vehicles / chargers → stations</code>.</li>
+  <li><b>INNER is correct</b> because FKs guarantee every booking has all four — LEFT JOIN would change nothing.</li>
+  <li>Classic join payoff: <b>normalised storage, denormalised display</b> (name, reg-no, station in one row).</li>
+  <li><code>LIMIT 12</code> = "recent 12" widget.</li>
+</ul>
+
+<h3>Bonus — subqueries in the admin dashboard</h3>
+<ul>
+  <li><b>Scalar subqueries in SELECT</b> — 8 KPIs in one shot:<br>
+  <code>(SELECT COALESCE(SUM(total_amount),0) FROM bookings WHERE booking_status='COMPLETED')</code> etc.</li>
+  <li><b>Subquery in HAVING with a derived table</b> — stations earning <i>above average</i>:<br>
+  <code>HAVING SUM(b.total_amount) &gt; (SELECT AVG(rev) FROM (...per-station revenue...) AS avg_tbl)</code></li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="errors">11 · Error handling (Chapter 5.5)</h2>
+<p>Raw MySQL errors are translated to friendly alerts in <code>evapp/db.py::flash_db_error</code>:</p>
+
+<div class="scroll"><table>
+<tr><th>MySQL code</th><th>Means</th><th>User sees</th></tr>
+<tr><td>1062</td><td>duplicate UNIQUE key</td><td>"Email already registered — log in instead."</td></tr>
+<tr><td>1451</td><td>FK RESTRICT delete</td><td>"Cannot delete: referenced by existing bookings…"</td></tr>
+<tr><td>1452</td><td>missing referenced row</td><td>"Referenced record does not exist (foreign key)."</td></tr>
+<tr><td>3819/3820/4025</td><td>CHECK violated</td><td>"…check ranges such as power &gt; 0, rate &gt; 0 or end time after start time."</td></tr>
+<tr><td>1292</td><td>bad date/value</td><td>"The database rejected an invalid date/time…"</td></tr>
+<tr><td>1048</td><td>NULL column</td><td>"A required field was left empty…"</td></tr>
+<tr><td>2003</td><td>server unreachable</td><td>"Cannot reach the MySQL server — is it running?"</td></tr>
+</table></div>
+<p>Plus a typed <b>SlotConflict</b> exception → "Slot conflict caught … Nothing was written".</p>
+
+<!-- ============================================================ -->
+<h2 id="testing">12 · Testing &amp; project facts</h2>
+<ul>
+  <li><b>42/42 route tests pass</b> (<code>python tools/route_test.py</code>): every route, auth guards, duplicate-409, booking flow, cancel guards, admin CRUD, Query Lab, 404/500 pages.</li>
+  <li><b>Responsive QA</b>: no horizontal overflow at 1440 px desktop and 390 px mobile (<code>probe.js</code>).</li>
+  <li><b>Query Lab</b> (<code>/admin/queries</code>): runs the report SQL live against MySQL and renders result tables — also runs EXPLAIN and shows index usage.</li>
+  <li><b>Security</b>: salted password hashes, sessions, role guard (<code>@admin_required</code>), DB password only via environment variable — never in code.</li>
+  <li><b>Report figures</b> 7.1–7.6 live in <code>docs/screenshots/</code> (Home, Login, Search+Booking, Dashboard+Revenue, Error alert, Workbench).</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="qa">13 · Big question bank (30+ Q&amp;A)</h2>
+
+<div class="qa"><div class="q">1. What is this project in one line?</div>
+<div class="a">A three-tier web app where EV owners search stations and book time slots atomically, and admins manage stations/chargers and see revenue reports — with MySQL doing the heavy lifting (constraints, triggers, transactions).</div></div>
+
+<div class="qa"><div class="q">2. Why MySQL? Why not MongoDB?</div>
+<div class="a">The data is highly related (users→vehicles→bookings→payments) with strict integrity rules — money, time windows, uniqueness. Relational + ACID fits. Document stores would duplicate data and weaken constraints.</div></div>
+
+<div class="qa"><div class="q">3. Why surrogate keys (AUTO_INCREMENT) instead of natural keys?</div>
+<div class="a">Surrogates are immutable (e-mail can change), short INT joins are faster than long VARCHARs, and they never collide. Natural keys like email are kept as UNIQUE constraints for integrity instead.</div></div>
+
+<div class="qa"><div class="q">4. Difference between PRIMARY KEY and UNIQUE?</div>
+<div class="a">Both forbid duplicates. PK: identity, NOT NULL, only one per table. UNIQUE: allows NULLs (in standard SQL) and you can have several UNIQUE columns (we use email, phone, registration_no).</div></div>
+
+<div class="qa"><div class="q">5. CASCADE vs RESTRICT — where did you use which?</div>
+<div class="a">CASCADE (owned data dies with owner): user→vehicles, user→bookings, station→chargers, booking→payment. RESTRICT (history is protected): booking→vehicle, booking→charger — deleting them would erase booking history (error 1451).</div></div>
+
+<div class="qa"><div class="q">6. What is 3NF? Show with YOUR table.</div>
+<div class="a">No transitive dependency: non-key columns depend only on the PK. A charger stores station_id, not the city — city depends on station, not charger. Storing city in chargers would break 3NF.</div></div>
+
+<div class="qa"><div class="q">7. What is denormalisation? Do you have any?</div>
+<div class="a">Deliberately storing derived data for speed. Two examples: stations.total_chargers (avoids COUNT on every page) and bookings.total_amount (a money snapshot that must not change if the tariff changes). Both are controlled and documented.</div></div>
+
+<div class="qa"><div class="q">8. What does a CHECK constraint do? Give examples.</div>
+<div class="a">Rejects values that break a rule, at the database level. Ours: end_time &gt; start_time, power_kw &gt; 0, rate_per_kwh &gt; 0, amount &gt;= 0, battery_capacity &gt; 0. Violation → error 3819 → friendly alert.</div></div>
+
+<div class="qa"><div class="q">9. Why ENUM instead of VARCHAR + CHECK?</div>
+<div class="a">ENUM stores a fixed allowed set — compact storage, self-documenting, enforced by the engine. Trade-off: adding a value needs ALTER TABLE. Lookup tables would be more flexible; ENUM was simpler for our small domain.</div></div>
+
+<div class="qa"><div class="q">10. What is an index? Disadvantage?</div>
+<div class="a">A separate sorted structure that maps key values → row locations, like a book's index page. Speeds reads dramatically; slows writes (index must be updated) and uses disk — so we created only 3 on hot paths.</div></div>
+
+<div class="qa"><div class="q">11. What is EXPLAIN and what did yours show?</div>
+<div class="a">A command that prints the query plan. Ours showed type=ref, key=idx_bookings_user_status, rows=1 — the optimiser uses our composite index instead of a full table scan.</div></div>
+
+<div class="qa"><div class="q">12. Composite index — what is it?</div>
+<div class="a">An index on (user_id, booking_status) together. Order matters: equality columns first. It serves "My Bookings" and the admin filter in one structure.</div></div>
+
+<div class="qa"><div class="q">13. What is a trigger? Types?</div>
+<div class="a">SQL code that runs automatically after/before INSERT, UPDATE or DELETE on a table. We have two AFTER triggers on bookings: one flips the charger to OCCUPIED + writes audit; the other frees the charger when a booking completes/cancels.</div></div>
+
+<div class="qa"><div class="q">14. NEW vs OLD in a trigger?</div>
+<div class="a">NEW = the row after the change, OLD = the row before. INSERT has only NEW, DELETE only OLD, UPDATE has both. We use NEW (e.g., NEW.charger_id).</div></div>
+
+<div class="qa"><div class="q">15. Trigger vs stored procedure vs function?</div>
+<div class="a">Trigger: auto-fires on a table event, returns nothing to the caller. Procedure: called explicitly, can take IN/OUT params, returns result sets (ours: sp_get_station_summary). Function: like a procedure but returns a single value and can be used inside SQL expressions.</div></div>
+
+<div class="qa"><div class="q">16. Why DELIMITER in triggers.sql?</div>
+<div class="a">BEGIN…END bodies contain semicolons. Without changing the delimiter, the client would split the CREATE TRIGGER at the first inner semicolon.</div></div>
+
+<div class="qa"><div class="q">17. What is a transaction? ACID?</div>
+<div class="a">A group of operations that succeed or fail together. Atomicity (all-or-nothing), Consistency (rules always hold), Isolation (concurrent transactions don't corrupt each other), Durability (committed data survives crashes). Our booking = INSERT booking + INSERT payment + trigger's charger update in one transaction.</div></div>
+
+<div class="qa"><div class="q">18. How do you prevent double booking? (★)</div>
+<div class="a">Inside the transaction: SELECT … FOR UPDATE on rows where charger_id matches and windows overlap. It takes a row lock — a concurrent identical booking waits, then sees the clash and raises SlotConflict → ROLLBACK. Plus idx_bookings_charger_window makes the lock query fast.</div></div>
+
+<div class="qa"><div class="q">19. What is a deadlock and how do you avoid it?</div>
+<div class="a">Two transactions waiting on each other's locks. We avoid it by locking only the overlap rows of one charger, keeping the transaction short, and always inserting payments after bookings (consistent order).</div></div>
+
+<div class="qa"><div class="q">20. What happens if the server crashes after INSERT booking but before payment?</div>
+<div class="a">Nothing is committed — InnoDB rolls the whole transaction back on recovery. You never get a booking without a payment (atomicity).</div></div>
+
+<div class="qa"><div class="q">21. INNER vs LEFT JOIN — where did you use each?</div>
+<div class="a">INNER when every row must match (Q4 booking history — FKs guarantee it). LEFT when the left side must survive even with no matches (Q1 stations with zero chargers, Q8 cities with no bookings).</div></div>
+
+<div class="qa"><div class="q">22. WHERE vs HAVING?</div>
+<div class="a">WHERE filters rows before grouping; HAVING filters groups after aggregation. Q8: WHERE can't see COUNT(...), so HAVING COUNT(b.booking_id) &gt;= 1 is used.</div></div>
+
+<div class="qa"><div class="q">23. What does COALESCE do?</div>
+<div class="a">Returns the first non-NULL argument. We use it so SUM of an empty set shows 0 instead of NULL (e.g., revenue for a city with no bookings = 0, not NULL).</div></div>
+
+<div class="qa"><div class="q">24. What is a subquery? Where do you use one?</div>
+<div class="a">A query nested inside another. Dashboard KPIs use scalar subqueries in SELECT (revenue, energy, counts in one statement); "stations above average revenue" uses a subquery in HAVING with a derived table computing AVG of per-station revenue.</div></div>
+
+<div class="qa"><div class="q">25. What is RBAC and where is it enforced?</div>
+<div class="a">Role-Based Access Control. users.role ENUM('ADMIN','USER') + Flask decorators (@admin_required). Admin routes redirect normal users; DB deletion rights are also protected by FK RESTRICT.</div></div>
+
+<div class="qa"><div class="q">26. How are passwords stored?</div>
+<div class="a">Salted hashes (never plain text). Login compares hashes; the DB only ever sees password_hash VARCHAR(255).</div></div>
+
+<div class="qa"><div class="q">27. What is the audit_logs table and why no foreign key?</div>
+<div class="a">An append-only trail written by triggers (who changed what, when). No FK on purpose: the log must survive even after the audited row is deleted — that's what makes it tamper-evident history.</div></div>
+
+<div class="qa"><div class="q">28. How do you translate MySQL errors to user messages?</div>
+<div class="a">flash_db_error() in evapp/db.py maps codes: 1062→duplicate, 1451/1452→FK, 3819…→CHECK, 1292→bad date, 1048→NULL, 2003→server down. Each becomes a clear alert instead of a raw error.</div></div>
+
+<div class="qa"><div class="q">29. How did you test the project?</div>
+<div class="a">42-check automated route/workflow suite (auth, CRUD, booking, guards, Query Lab, error pages) — all pass; responsive overflow checks at 1440 px and 390 px; manual QA of the 6 report figures.</div></div>
+
+<div class="qa"><div class="q">30. What would you improve with more time?</div>
+<div class="a">Convert ENUMs to lookup tables for portability, partition audit_logs by month, add rate-limiting/CSRF hardening, real payment gateway, OCPP hardware hooks, and read replicas for reporting.</div></div>
+
+<div class="qa"><div class="q">31. What is the relevance to SDG 9?</div>
+<div class="a">Industry, innovation and infrastructure — reliable EV charging infrastructure with efficient resource use (energy tracking per booking) and data-driven station planning via the revenue report.</div></div>
+
+<div class="qa"><div class="q">32. Why is total_amount computed in Python, not a DB view?</div>
+<div class="a">The estimate needs load-factor business config; we compute energy = power × hours × factor, amount = energy × rate — then store the snapshot in the transaction. Keeping the formula in one place (the booking service) keeps it testable.</div></div>
+
+<!-- ============================================================ -->
+<h2 id="demo">14 · Demo script (5 minutes, in order)</h2>
+<ol>
+  <li><b>Home page</b> → "three-tier architecture: browser → Flask → MySQL".</li>
+  <li><b>Search stations</b> (city filter = idx_stations_city) → open booking modal.</li>
+  <li><b>Login as user</b> <code>aarav@example.com / user@123</code> → book a slot → show success → explain: <b>one transaction</b> wrote booking + payment, trigger marked the charger OCCUPIED and wrote an audit row.</li>
+  <li><b>Error demo</b> → register with an existing e-mail → friendly 1062 alert.</li>
+  <li><b>Login as admin</b> <code>admin@evcharge.in / admin@123</code> → dashboard KPIs (scalar subqueries) → city-wise revenue (Q8).</li>
+  <li><b>Query Lab</b> → run <code>SHOW TABLES;</code> → run Q1 → run EXPLAIN → point at <code>key=idx_bookings_user_status</code>. "This is our database, live."</li>
+  <li><b>MySQL Workbench screenshot</b> (Fig 7.6) → "how we built and tested the schema".</li>
+</ol>
+<div class="box warn"><b class="tag">Wi-Fi fails?</b>
+The app also runs fully offline on your own laptop — same URL, same data. Keep the Workbench screenshot + this guide as backup.</div>
+
+<!-- ============================================================ -->
+<h2 id="lastmin">15 · 5-minute last-minute sheet</h2>
+
+<div class="box good">
+<b>One-line pitch:</b> "Seven-table 3NF MySQL schema with constraints, indexes, two triggers, a procedure and ACID transactions that make double-booking impossible."
+</div>
+
+<div class="scroll"><table>
+<tr><th>Remember</th><th>Answer</th></tr>
+<tr><td>Tables</td><td>users · vehicles · stations · chargers · bookings · payments · audit_logs</td></tr>
+<tr><td>3NF in one line</td><td>every non-key column depends on the key, the whole key, and nothing but the key</td></tr>
+<tr><td>Indexes (3)</td><td>stations(city) · bookings(user_id, status) · bookings(charger_id, start, end)</td></tr>
+<tr><td>Triggers (2)</td><td>insert→charger OCCUPIED+audit · update→free charger+audit</td></tr>
+<tr><td>Procedure (1)</td><td>sp_get_station_summary(city)</td></tr>
+<tr><td>Double-booking</td><td>SELECT … FOR UPDATE + transaction + SlotConflict rollback</td></tr>
+<tr><td>1:1 relation</td><td>payments.booking_id UNIQUE</td></tr>
+<tr><td>EXPLAIN good signs</td><td>type=ref · key=idx_… · rows small</td></tr>
+<tr><td>HAVING vs WHERE</td><td>HAVING filters groups (after GROUP BY), WHERE filters rows</td></tr>
+<tr><td>COALESCE</td><td>first non-NULL → shows 0 instead of NULL</td></tr>
+<tr><td>Error codes</td><td>1062 dup · 1451/1452 FK · 3819 CHECK · 1048 NULL · 2003 no server</td></tr>
+<tr><td>ACID + booking</td><td>one transaction: lock → insert booking → insert payment → commit</td></tr>
+</table></div>
+
+<div class="box say"><b class="tag">🎤 Final 20-second answer if you blank out</b>
+"We designed seven entities from the problem statement, normalised them to 3NF, encoded business rules as constraints — UNIQUE keys, CHECKs and two types of foreign key actions — added three indexes proven with EXPLAIN, two triggers that keep charger status and the audit trail consistent, and every booking runs in one ACID transaction using FOR UPDATE so double-booking is impossible."</div>
+
+<footer>
+  VoltSlot · DBMS Mini Project (1BCS303) · BMSIT&amp;M · 2026–27<br>
+  Study safe — you've got this 💪
+</footer>
+
+</body>
+</html>
