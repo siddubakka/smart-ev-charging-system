@@ -1,0 +1,23 @@
+# Render deployment blueprint (Chapter 8 - live demo)
+# Web service: Flask + gunicorn. Database credentials are set in the
+# Render dashboard (env vars) - never committed here.
+services:
+  - type: web
+    name: voltslot
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 60
+    envVars:
+      - key: SECRET_KEY
+        sync: false
+      - key: MYSQL_HOST
+        sync: false
+      - key: MYSQL_PORT
+        value: "3306"
+      - key: MYSQL_USER
+        sync: false
+      - key: MYSQL_PASSWORD
+        sync: false
+      - key: MYSQL_DATABASE
+        value: ev_charging_db
